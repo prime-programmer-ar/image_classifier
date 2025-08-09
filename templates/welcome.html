@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to AI Image Classifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div class="max-w-2xl w-full bg-white p-8 sm:p-12 rounded-lg shadow-2xl text-center mx-4">
+        <div class="mb-6">
+            <div class="w-20 h-20 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">AI Image Classifier</h1>
+            <p class="text-gray-500 mt-2 text-lg">Certura Internship - Task 2 by Zain Qamar</p>
+        </div>
+        
+        <div class="text-left text-gray-700 space-y-4 mb-8">
+            <p>
+                This project is an AI-powered image classifier. It's designed to analyze an image you provide and predict what it contains, choosing from over 1,000 common categories.
+            </p>
+            <p>
+                <strong>Technology Stack:</strong> The classifier is powered by a <strong class="text-indigo-600">Python</strong> backend using the <strong class="text-indigo-600">Flask</strong> web framework. For the core AI logic, it leverages the pre-trained <strong class="text-indigo-600">MobileNet</strong> model from <strong class="text-indigo-600">TensorFlow and Keras</strong>. The user interface is built with standard <strong class="text-indigo-600">HTML, CSS, and JavaScript</strong>.
+            </p>
+        </div>
+
+        <a href="{{ url_for('classifier') }}" class="w-full sm:w-auto inline-block bg-blue-600 text-white font-bold text-lg px-8 py-3 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-transform duration-150 transform hover:scale-105">
+            Get Started
+        </a>
+    </div>
+</body>
+</html>

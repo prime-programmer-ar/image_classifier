@@ -1,0 +1,225 @@
+/* --- Global Styles --- */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f7f9;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* --- Main App Container --- */
+.container {
+    position: relative; /* Needed for the overlay positioning */
+    background-color: #ffffff;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 600px;
+    width: 100%;
+    min-height: 500px;
+    overflow: hidden;
+}
+
+/* --- Drop Overlay --- */
+.drop-overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(4px);
+    border: 3px dashed #007bff;
+    border-radius: 8px; /* Matched to inner radius */
+    z-index: 2000;
+    display: none; /* Hidden by default */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    color: #007bff;
+    font-weight: 600; /* Bolder text */
+    font-size: 1.4em; /* Larger font */
+}
+
+.drop-overlay .upload-icon {
+    width: 80px; /* Larger icon */
+    height: 80px;
+    stroke: #007bff;
+}
+
+/* --- Loader/Spinner Styles --- */
+.loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.loader-overlay p {
+    font-size: 1.2em;
+    font-weight: 500;
+    color: #333;
+}
+
+.spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #007bff;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* --- Initial View Styles --- */
+.container h1 {
+    color: #1a253c;
+    margin-bottom: 15px;
+}
+
+.intro-text {
+    color: #555;
+    font-size: 1.1em;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+#drop-zone {
+    border: 2px dashed #ccc;
+    border-radius: 10px;
+    padding: 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* --- THE FIX: Make children of the drop zone ignore mouse events --- */
+#drop-zone > * {
+    pointer-events: none;
+}
+
+.upload-icon {
+    width: 60px;
+    height: 60px;
+    stroke: #b0b0b0;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+#drop-zone p {
+    margin: 0;
+    color: #666;
+    font-size: 1.1em;
+    font-weight: 500;
+}
+
+#drop-zone:hover, #drop-zone.drag-over {
+    border-color: #007bff;
+    background-color: #f8faff;
+}
+
+#drop-zone:hover .upload-icon, #drop-zone.drag-over .upload-icon {
+    stroke: #007bff;
+    transform: scale(1.1);
+}
+
+/* --- Result View Styles --- */
+#result {
+    margin-top: 30px;
+    text-align: left;
+}
+
+#result h2 {
+    margin-bottom: 15px;
+}
+
+.result-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+}
+
+.image-box img {
+    max-width: 250px;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.prediction-list {
+    list-style-type: none;
+    padding: 0;
+    font-size: 1.1em;
+    flex: 1;
+}
+
+.prediction-list li {
+    background-color: #e9f5ff;
+    padding: 10px 15px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.prediction-list li.major-class {
+    background-color: #cce5ff;
+    border: 1px solid #b8daff;
+    color: #004085;
+}
+
+.reset-button {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 12px 30px;
+    font-size: 1em;
+    font-weight: bold;
+    color: #fff;
+    background-color: #007bff;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out, transform 0.2s ease;
+}
+
+.reset-button:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}
+
+.new-upload-prompt {
+    margin-top: 15px;
+    color: #6c757d;
+    font-size: 0.9em;
+}
+
+.error {
+    color: #d9534f;
+    font-weight: bold;
+    margin-top: 20px;
+}

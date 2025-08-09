@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Classifier 🤖</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div id="drop-overlay" class="drop-overlay">
+            <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l-3 3m3-3l3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+            <p>Drop Anywhere to Classify!</p>
+        </div>
+        
+        <div id="loader" class="loader-overlay">
+            <div class="spinner"></div>
+            <p>AI is thinking...</p>
+        </div>
+
+        <h1>AI Image Classifier</h1>
+
+        <div id="initial-view">
+            <p class="intro-text">
+                What's in your picture? Upload an image by dragging or clicking below. <br>Our AI will identify what it sees!
+            </p>
+            <div id="drop-zone">
+                <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l-3 3m3-3l3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                </svg>
+                <p>Click here to select or just drop image here</p>
+                <input type="file" id="file-input" accept="image/*" hidden>
+            </div>
+        </div>
+
+        <div id="result-container"></div>
+    </div>
+
+    <script>
+        const container = document.querySelector('.container');
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const loader = document.getElementById('loader');
+        const resultContainer = document.getElementById('result-container');
+        const initialView = document.getElementById('initial-view');
+        const dropOverlay = document.getElementById('drop-overlay');
+        let dragCounter = 0;
+
+        // Function to handle the file upload
+        const uploadFile = (file) => {
+            resultContainer.innerHTML = '';
+            loader.style.display = 'flex';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch("{{ url_for('predict') }}", {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loader.style.display = 'none';
+                if (data.error) {
+                    resultContainer.innerHTML = `<p class="error">Error: ${data.error}</p>`;
+                    return;
+                }
+                
+                initialView.style.display = 'none';
+                container.classList.add('results-mode');
+
+                let predictionsHtml = `<li class="major-class"><strong>Major Class:</strong> ${data.major_class}</li>`;
+                data.predictions.forEach(pred => {
+                    predictionsHtml += `<li>${pred}</li>`;
+                });
+
+                resultContainer.innerHTML = `
+                    <div id="result">
+                        <h2>Prediction Results:</h2>
+                        <div class="result-content">
+                            <div class="image-box">
+                                <img src="${data.image_url}" alt="Uploaded Image">
+                            </div>
+                            <ul class="prediction-list">
+                                ${predictionsHtml}
+                            </ul>
+                        </div>
+                    </div>
+                    <button class="reset-button" onclick="resetApp()">Classify Another Image</button>
+                    <p class="new-upload-prompt">or just drop a new image here</p>
+                `;
+            })
+            .catch(error => {
+                loader.style.display = 'none';
+                resultContainer.innerHTML = `<p class="error">An unexpected error occurred. Please try again.</p>`;
+                console.error('Error:', error);
+            });
+        };
+
+        // Function to reset the view
+        const resetApp = () => {
+            resultContainer.innerHTML = '';
+            initialView.style.display = 'block';
+            container.classList.remove('results-mode');
+            fileInput.value = '';
+        };
+
+        // Initial Drop Zone Listeners
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length) {
+                uploadFile(e.dataTransfer.files[0]);
+            }
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) {
+                uploadFile(fileInput.files[0]);
+            }
+        });
+
+        // Global Listeners for new drag-and-drop functionality
+        window.addEventListener('dragenter', (e) => {
+            if (container.classList.contains('results-mode')) {
+                e.preventDefault();
+                dragCounter++;
+                dropOverlay.style.display = 'flex';
+            }
+        });
+        window.addEventListener('dragleave', (e) => {
+            if (container.classList.contains('results-mode')) {
+                e.preventDefault();
+                dragCounter--;
+                if (dragCounter === 0) {
+                    dropOverlay.style.display = 'none';
+                }
+            }
+        });
+        window.addEventListener('dragover', (e) => {
+            // This MUST have preventDefault to allow dropping
+            e.preventDefault();
+        });
+        window.addEventListener('drop', (e) => {
+            if (container.classList.contains('results-mode')) {
+                e.preventDefault();
+                dragCounter = 0;
+                dropOverlay.style.display = 'none';
+                if (e.dataTransfer.files.length) {
+                    uploadFile(e.dataTransfer.files[0]);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
